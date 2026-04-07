@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ShoppingBag, ArrowLeft, Trash2 } from "lucide-react";
+import { ShoppingBag, ArrowLeft, Trash2, Loader2 } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
+import { formatPrice } from "@/lib/utils";
 
 export default function CheckoutPage() {
-  const { items, getTotal, removeFromCart, updateQuantity } = useCart();
+  const { items, getTotal, removeFromCart, updateQuantity, clearCart } =
+    useCart();
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const [form, setForm] = useState({
     name: "",
@@ -26,12 +29,13 @@ export default function CheckoutPage() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const formatPrice = (price: number) =>
-    price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert("Pedido enviado com sucesso!");
+    setSubmitting(true);
+    // Simulate async submit; replace with API call when backend is ready.
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    clearCart();
+    setSubmitting(false);
     setSubmitted(true);
   };
 
@@ -308,9 +312,17 @@ export default function CheckoutPage() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full bg-accent-500 hover:bg-accent-600 text-white font-semibold py-3 rounded-lg transition-colors"
+                  disabled={submitting}
+                  className="w-full flex items-center justify-center gap-2 bg-accent-500 hover:bg-accent-600 text-white font-semibold py-3 rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Finalizar Pedido
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Processando...
+                    </>
+                  ) : (
+                    "Finalizar Pedido"
+                  )}
                 </button>
               </div>
             </div>

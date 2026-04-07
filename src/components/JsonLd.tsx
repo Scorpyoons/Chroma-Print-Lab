@@ -1,25 +1,26 @@
+import { siteConfig } from "@/config/site";
+
 export function LocalBusinessJsonLd() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    name: "Chroma Print Lab",
-    description:
-      "Servicos de impressao 3D profissional em Sao Paulo. Prototipagem rapida, producao em serie, modelagem 3D.",
-    url: "https://chromaprintlab.com.br",
-    telephone: "+55-11-99999-9999",
-    email: "contato@chromaprintlab.com.br",
+    name: siteConfig.name,
+    description: siteConfig.description,
+    url: siteConfig.url,
+    telephone: siteConfig.contact.phone,
+    email: siteConfig.contact.email,
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Rua da Inovacao, 123",
-      addressLocality: "Sao Paulo",
-      addressRegion: "SP",
-      postalCode: "01000-000",
-      addressCountry: "BR",
+      streetAddress: siteConfig.address.street,
+      addressLocality: siteConfig.address.city,
+      addressRegion: siteConfig.address.state,
+      postalCode: siteConfig.address.zipCode,
+      addressCountry: siteConfig.address.country,
     },
     geo: {
       "@type": "GeoCoordinates",
-      latitude: -23.5505,
-      longitude: -46.6333,
+      latitude: siteConfig.geo.latitude,
+      longitude: siteConfig.geo.longitude,
     },
     openingHoursSpecification: [
       {
@@ -36,11 +37,12 @@ export function LocalBusinessJsonLd() {
       },
     ],
     priceRange: "$$",
-    image: "https://chromaprintlab.com.br/og-image.jpg",
+    image: `${siteConfig.url}${siteConfig.ogImage}`,
     sameAs: [
-      "https://instagram.com/chromaprintlab",
-      "https://facebook.com/chromaprintlab",
-      "https://linkedin.com/company/chromaprintlab",
+      siteConfig.social.instagram,
+      siteConfig.social.facebook,
+      siteConfig.social.linkedin,
+      siteConfig.social.youtube,
     ],
   };
 
@@ -73,7 +75,7 @@ export function ProductJsonLd({
     name,
     description,
     image,
-    url: `https://chromaprintlab.com.br/loja/${slug}`,
+    url: `${siteConfig.url}/loja/${slug}`,
     offers: {
       "@type": "Offer",
       price: price.toFixed(2),
@@ -83,9 +85,108 @@ export function ProductJsonLd({
         : "https://schema.org/OutOfStock",
       seller: {
         "@type": "Organization",
-        name: "Chroma Print Lab",
+        name: siteConfig.name,
       },
     },
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}
+
+export function ArticleJsonLd({
+  title,
+  description,
+  slug,
+  author,
+  datePublished,
+  image,
+}: {
+  title: string;
+  description: string;
+  slug: string;
+  author: string;
+  datePublished: string;
+  image?: string;
+}) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: title,
+    description,
+    author: {
+      "@type": "Person",
+      name: author,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: siteConfig.name,
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteConfig.url}${siteConfig.ogImage}`,
+      },
+    },
+    datePublished,
+    dateModified: datePublished,
+    image: image ?? `${siteConfig.url}${siteConfig.ogImage}`,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${siteConfig.url}/blog/${slug}`,
+    },
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}
+
+export function FAQJsonLd({
+  items,
+}: {
+  items: { question: string; answer: string }[];
+}) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}
+
+export function BreadcrumbJsonLd({
+  items,
+}: {
+  items: { name: string; url: string }[];
+}) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: item.url.startsWith("http") ? item.url : `${siteConfig.url}${item.url}`,
+    })),
   };
 
   return (

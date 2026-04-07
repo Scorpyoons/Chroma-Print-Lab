@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Box, ShoppingCart } from "lucide-react";
 import { useCart } from "./CartProvider";
+import { formatPrice } from "@/lib/utils";
 
 export interface Product {
   id: string;
@@ -23,10 +24,7 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
 
-  const formattedPrice = new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(product.price);
+  const formattedPrice = formatPrice(product.price);
 
   const handleAddToCart = () => {
     addToCart({
@@ -41,9 +39,9 @@ export default function ProductCard({ product }: ProductCardProps) {
   return (
     <div className="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:shadow-lg">
       {/* Image placeholder */}
-      <div className="relative aspect-square overflow-hidden bg-gray-100">
+      <div className="relative aspect-square overflow-hidden bg-gray-100" role="img" aria-label={`Imagem de ${product.name}`}>
         <div className="flex h-full w-full items-center justify-center transition-transform duration-300 group-hover:scale-110">
-          <Box className="h-16 w-16 text-gray-300" />
+          <Box className="h-16 w-16 text-gray-300" aria-hidden="true" />
         </div>
         {!product.inStock && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/40">

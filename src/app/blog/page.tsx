@@ -8,6 +8,14 @@ export const metadata: Metadata = {
   title: "Blog",
   description:
     "Artigos, tutoriais e novidades sobre impressao 3D, materiais e tecnologias.",
+  alternates: { canonical: "/blog" },
+  openGraph: {
+    title: "Blog | Chroma Print Lab",
+    description:
+      "Artigos, tutoriais e novidades sobre impressao 3D, materiais e tecnologias.",
+    url: "/blog",
+    type: "website",
+  },
 };
 
 export default function BlogPage() {

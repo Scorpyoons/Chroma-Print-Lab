@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import {
   ChevronRight,
   Clock,
@@ -10,6 +11,8 @@ import {
 } from "lucide-react";
 import { blogPosts } from "@/data/blog";
 import SectionTitle from "@/components/SectionTitle";
+import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
+import { siteConfig } from "@/config/site";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -21,7 +24,9 @@ export async function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const post = blogPosts.find((p) => p.slug === slug);
 
@@ -29,9 +34,33 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "Artigo nao encontrado" };
   }
 
+  const url = `/blog/${post.slug}`;
   return {
     title: post.title,
     description: post.excerpt,
+    authors: [{ name: post.author }],
+    alternates: { canonical: url },
+    openGraph: {
+      title: post.title,
+      description: post.excerpt,
+      url,
+      type: "article",
+      publishedTime: post.date,
+      authors: [post.author],
+      images: [
+        {
+          url: siteConfig.ogImage,
+          width: 1200,
+          height: 630,
+          alt: post.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
+    },
   };
 }
 
@@ -40,21 +69,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   const post = blogPosts.find((p) => p.slug === slug);
 
   if (!post) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
-            Artigo nao encontrado
-          </h1>
-          <Link
-            href="/blog"
-            className="text-primary-600 hover:text-primary-700 font-medium"
-          >
-            Voltar para o Blog
-          </Link>
-        </div>
-      </div>
-    );
+    notFound();
   }
 
   const relatedPosts = blogPosts
@@ -65,10 +80,24 @@ export default async function BlogPostPage({ params }: PageProps) {
     ? post.content.split("\n\n")
     : [post.excerpt];
 
-  const shareUrl = `https://chromaprintlab.com.br/blog/${post.slug}`;
+  const shareUrl = `${siteConfig.url}/blog/${post.slug}`;
 
   return (
     <>
+      <ArticleJsonLd
+        title={post.title}
+        description={post.excerpt}
+        slug={post.slug}
+        author={post.author}
+        datePublished={post.date}
+      />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", url: "/" },
+          { name: "Blog", url: "/blog" },
+          { name: post.title, url: `/blog/${post.slug}` },
+        ]}
+      />
       {/* Breadcrumb */}
       <div className="bg-gray-50 border-b border-gray-200">
         <div className="container mx-auto px-4 py-3">

@@ -6,11 +6,20 @@ import { materials } from "@/data/materials";
 import { faqs } from "@/data/faq";
 import SectionTitle from "@/components/SectionTitle";
 import { FAQAccordion } from "./FAQAccordion";
+import { FAQJsonLd } from "@/components/JsonLd";
 
 export const metadata: Metadata = {
   title: "Servicos",
   description:
-    "Conhega nossos servicos de impressao 3D profissional: prototipagem rapida, pecas funcionais, producao em serie, acabamento e pintura.",
+    "Conheca nossos servicos de impressao 3D profissional: prototipagem rapida, pecas funcionais, producao em serie, acabamento e pintura.",
+  alternates: { canonical: "/servicos" },
+  openGraph: {
+    title: "Servicos | Chroma Print Lab",
+    description:
+      "Servicos profissionais de impressao 3D: FDM, resina, modelagem, prototipagem rapida e producao em serie.",
+    url: "/servicos",
+    type: "website",
+  },
 };
 
 const iconMap: Record<string, React.ReactNode> = {
@@ -53,6 +62,7 @@ const processSteps = [
 export default function ServicosPage() {
   return (
     <>
+      <FAQJsonLd items={faqs.map((f) => ({ question: f.question, answer: f.answer }))} />
       {/* Hero Banner */}
       <section className="bg-primary-700 text-white py-16">
         <div className="container mx-auto px-4 text-center">

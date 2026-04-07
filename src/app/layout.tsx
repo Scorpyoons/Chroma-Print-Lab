@@ -5,52 +5,64 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/components/CartProvider";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { siteConfig } from "@/config/site";
 
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-inter",
+  preload: true,
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: {
-    default: "Chroma Print Lab | Impressao 3D Profissional em Sao Paulo",
-    template: "%s | Chroma Print Lab",
+    default: `${siteConfig.name} | Impressao 3D Profissional em Sao Paulo`,
+    template: `%s | ${siteConfig.name}`,
   },
-  description:
-    "Servicos de impressao 3D profissional em Sao Paulo. Prototipagem rapida, producao em serie, modelagem 3D e loja de produtos impressos. Orcamento online gratis.",
-  keywords: [
-    "impressao 3D",
-    "impressora 3D",
-    "prototipagem rapida",
-    "modelagem 3D",
-    "impressao 3D Sao Paulo",
-    "servico de impressao 3D",
-    "PLA",
-    "ABS",
-    "PETG",
-    "resina",
-    "produtos impressos 3D",
-  ],
-  authors: [{ name: "Chroma Print Lab" }],
+  description: siteConfig.description,
+  keywords: [...siteConfig.keywords],
+  authors: [{ name: siteConfig.name }],
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    url: "https://chromaprintlab.com.br",
-    siteName: "Chroma Print Lab",
-    title: "Chroma Print Lab | Impressao 3D Profissional",
-    description:
-      "Servicos de impressao 3D profissional. Prototipagem, producao em serie e loja online.",
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Chroma Print Lab" }],
+    url: siteConfig.url,
+    siteName: siteConfig.name,
+    title: `${siteConfig.name} | Impressao 3D Profissional`,
+    description: siteConfig.shortDescription,
+    images: [
+      {
+        url: siteConfig.ogImage,
+        width: 1200,
+        height: 630,
+        alt: siteConfig.name,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Chroma Print Lab | Impressao 3D Profissional",
-    description: "Servicos de impressao 3D profissional em Sao Paulo.",
+    title: `${siteConfig.name} | Impressao 3D Profissional`,
+    description: siteConfig.shortDescription,
+    images: [siteConfig.ogImage],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  icons: {
+    icon: "/favicon.ico",
   },
 };
 
@@ -62,9 +74,17 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={inter.variable}>
       <body className="font-sans bg-white text-gray-900">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-primary-600 focus:px-4 focus:py-2 focus:text-white"
+        >
+          Pular para o conteudo
+        </a>
         <CartProvider>
           <Header />
-          <main className="min-h-screen">{children}</main>
+          <main id="main-content" className="min-h-screen">
+            {children}
+          </main>
           <Footer />
           <WhatsAppButton />
         </CartProvider>

@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ChevronRight, Package, Ruler, Layers } from "lucide-react";
 import { products } from "@/data/products";
 import SectionTitle from "@/components/SectionTitle";
 import AddToCartButton from "./AddToCartButton";
+import { ProductJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
+import { formatPrice } from "@/lib/utils";
+import { siteConfig } from "@/config/site";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -15,7 +19,9 @@ export async function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = products.find((p) => p.slug === slug);
 
@@ -23,9 +29,30 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "Produto nao encontrado" };
   }
 
+  const url = `/loja/${product.slug}`;
   return {
     title: product.name,
     description: product.description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: `${product.name} | ${siteConfig.name}`,
+      description: product.description,
+      url,
+      type: "website",
+      images: [
+        {
+          url: siteConfig.ogImage,
+          width: 1200,
+          height: 630,
+          alt: product.name,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: product.name,
+      description: product.description,
+    },
   };
 }
 
@@ -34,32 +61,30 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const product = products.find((p) => p.slug === slug);
 
   if (!product) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
-            Produto nao encontrado
-          </h1>
-          <Link
-            href="/loja"
-            className="text-primary-600 hover:text-primary-700 font-medium"
-          >
-            Voltar para a loja
-          </Link>
-        </div>
-      </div>
-    );
+    notFound();
   }
 
-  const relatedProducts = products.filter(
-    (p) => p.category === product.category && p.id !== product.id
-  ).slice(0, 4);
-
-  const formatPrice = (price: number) =>
-    price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const relatedProducts = products
+    .filter((p) => p.category === product.category && p.id !== product.id)
+    .slice(0, 4);
 
   return (
     <>
+      <ProductJsonLd
+        name={product.name}
+        description={product.description}
+        price={product.price}
+        image={`${siteConfig.url}${siteConfig.ogImage}`}
+        slug={product.slug}
+        inStock={product.inStock}
+      />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", url: "/" },
+          { name: "Loja", url: "/loja" },
+          { name: product.name, url: `/loja/${product.slug}` },
+        ]}
+      />
       {/* Breadcrumb */}
       <div className="bg-gray-50 border-b border-gray-200">
         <div className="container mx-auto px-4 py-3">

@@ -7,6 +7,14 @@ export const metadata: Metadata = {
   title: "Sobre",
   description:
     "Conheca a Chroma Print Lab: nossa historia, missao, equipe e tecnologias de impressao 3D.",
+  alternates: { canonical: "/sobre" },
+  openGraph: {
+    title: "Sobre | Chroma Print Lab",
+    description:
+      "Nossa historia, missao, valores, equipe e tecnologias de impressao 3D.",
+    url: "/sobre",
+    type: "website",
+  },
 };
 
 const timeline = [

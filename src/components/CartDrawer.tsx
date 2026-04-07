@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { X, Plus, Minus, Trash2, ShoppingBag } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCart } from "./CartProvider";
+import { formatPrice } from "@/lib/utils";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -13,10 +15,21 @@ interface CartDrawerProps {
 export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
   const { items, removeFromCart, updateQuantity, getTotal } = useCart();
 
-  const formattedTotal = new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(getTotal());
+  // Close on ESC key
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleEsc);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", handleEsc);
+      document.body.style.overflow = "";
+    };
+  }, [isOpen, onClose]);
+
+  const formattedTotal = formatPrice(getTotal());
 
   return (
     <AnimatePresence>
@@ -33,6 +46,9 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
           {/* Drawer */}
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cart-drawer-title"
             className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
@@ -41,7 +57,10 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-              <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
+              <h2
+                id="cart-drawer-title"
+                className="flex items-center gap-2 text-lg font-semibold text-gray-900"
+              >
                 <ShoppingBag className="h-5 w-5" />
                 Carrinho
               </h2>
@@ -66,10 +85,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               ) : (
                 <ul className="space-y-4">
                   {items.map((item) => {
-                    const itemTotal = new Intl.NumberFormat("pt-BR", {
-                      style: "currency",
-                      currency: "BRL",
-                    }).format(item.price * item.quantity);
+                    const itemTotal = formatPrice(item.price * item.quantity);
 
                     return (
                       <li

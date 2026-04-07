@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Mail, Phone, MapPin } from "lucide-react";
+import { siteConfig } from "@/config/site";
 
 const quickLinks = [
   { href: "/", label: "Inicio" },
@@ -22,10 +23,10 @@ const services = [
 ];
 
 const socialLinks = [
-  { href: "https://instagram.com/chromaprintlab", abbr: "Ig", label: "Instagram" },
-  { href: "https://facebook.com/chromaprintlab", abbr: "Fb", label: "Facebook" },
-  { href: "https://linkedin.com/company/chromaprintlab", abbr: "In", label: "LinkedIn" },
-  { href: "https://youtube.com/@chromaprintlab", abbr: "Yt", label: "YouTube" },
+  { href: siteConfig.social.instagram, abbr: "Ig", label: "Instagram" },
+  { href: siteConfig.social.facebook, abbr: "Fb", label: "Facebook" },
+  { href: siteConfig.social.linkedin, abbr: "In", label: "LinkedIn" },
+  { href: siteConfig.social.youtube, abbr: "Yt", label: "YouTube" },
 ];
 
 export default function Footer() {
@@ -37,7 +38,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* Sobre */}
           <div>
-            <h3 className="mb-4 text-lg font-semibold">Chroma Print Lab</h3>
+            <h3 className="mb-4 text-lg font-semibold">{siteConfig.name}</h3>
             <p className="mb-6 text-sm leading-relaxed text-gray-400">
               Transformamos suas ideias em realidade com impressao 3D de alta
               qualidade. Prototipagem, producao em serie e solucoes
@@ -60,7 +61,7 @@ export default function Footer() {
           </div>
 
           {/* Links Rapidos */}
-          <div>
+          <nav aria-label="Links rapidos">
             <h3 className="mb-4 text-lg font-semibold">Links Rapidos</h3>
             <ul className="space-y-2">
               {quickLinks.map((link) => (
@@ -74,10 +75,10 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           {/* Servicos */}
-          <div>
+          <nav aria-label="Servicos">
             <h3 className="mb-4 text-lg font-semibold">Servicos</h3>
             <ul className="space-y-2">
               {services.map((service) => (
@@ -91,33 +92,35 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           {/* Contato */}
           <div>
             <h3 className="mb-4 text-lg font-semibold">Contato</h3>
             <ul className="space-y-3">
               <li className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" aria-hidden="true" />
                 <a
-                  href="mailto:contato@chromaprintlab.com.br"
+                  href={`mailto:${siteConfig.contact.email}`}
                   className="text-sm text-gray-400 transition-colors hover:text-accent-500"
                 >
-                  contato@chromaprintlab.com.br
+                  {siteConfig.contact.email}
                 </a>
               </li>
               <li className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" aria-hidden="true" />
                 <a
-                  href="tel:+5511999999999"
+                  href={`tel:${siteConfig.contact.phoneTel}`}
                   className="text-sm text-gray-400 transition-colors hover:text-accent-500"
                 >
-                  (11) 99999-9999
+                  {siteConfig.contact.phoneDisplay}
                 </a>
               </li>
               <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
-                <span className="text-sm text-gray-400">Sao Paulo, SP</span>
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" aria-hidden="true" />
+                <span className="text-sm text-gray-400">
+                  {siteConfig.address.city}, {siteConfig.address.state}
+                </span>
               </li>
             </ul>
           </div>
@@ -128,7 +131,8 @@ export default function Footer() {
       <div className="border-t border-gray-800">
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <p className="text-center text-xs text-gray-500">
-            &copy; {currentYear} Chroma Print Lab. Todos os direitos reservados.
+            &copy; {currentYear} {siteConfig.name}. Todos os direitos
+            reservados.
           </p>
         </div>
       </div>
